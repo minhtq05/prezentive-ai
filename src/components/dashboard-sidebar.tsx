@@ -1,5 +1,6 @@
 "use client";
 
+import { signOut } from "@video/auth/client";
 import {
   Clapperboard,
   Folder,
@@ -11,13 +12,21 @@ import {
   Plus,
   Search,
   Settings,
+  Star,
   Trash2,
   UserIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import ThemeToggle from "./theme-toggle";
 import { Button } from "./ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 import { Input } from "./ui/input";
 import {
   Sidebar,
@@ -52,9 +61,9 @@ const main = [
         icon: LayoutPanelTop,
       },
       {
-        title: "Public Gallery",
-        href: "/public-gallery",
-        icon: Clapperboard,
+        title: "Inspirations",
+        href: "/inspirations",
+        icon: Star,
       },
       {
         title: "Recently Deleted",
@@ -108,6 +117,8 @@ const DashboardSidebar = ({
 }: React.ComponentProps<typeof Sidebar>) => {
   const pathname = usePathname();
 
+  const router = useRouter();
+
   return (
     <Sidebar {...props}>
       <SidebarHeader>
@@ -117,20 +128,20 @@ const DashboardSidebar = ({
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
                 <Link href="/">
-                  <span className="text-base font-bold">Prezentive AI</span>
+                  <span className="text-lg font-bold">Prezentive</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
       </SidebarHeader>
-      <SidebarContent className="p-2">
+      <SidebarContent>
         <SidebarGroup>
           {/* Create New Project Button */}
           <SidebarMenu>
             <SidebarMenuItem className="flex items-center gap-2">
               <Link href="/projects/create-new-project" className="w-full">
-                <Button className="w-full justify-start">
+                <Button className="w-full justify-center rounded-full">
                   <Plus />
                   <span>Create New Project</span>
                 </Button>
@@ -178,17 +189,47 @@ const DashboardSidebar = ({
               </SidebarMenuItem>
             ))}
             {/* User Account */}
-            <SidebarMenuItem key="user-account">
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith("/account")}
-              >
-                <Link href="/account">
-                  <UserIcon />
-                  Account
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="w-full" asChild>
+                <SidebarMenuItem key="user-account">
+                  <SidebarMenuButton>
+                    <UserIcon />
+                    Account
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="right" align="end">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem>Profile</DropdownMenuItem>
+                  <DropdownMenuItem>Billing</DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() =>
+                      signOut({
+                        fetchOptions: {
+                          onSuccess: () => router.push("/sign-in"),
+                          onError: (error) =>
+                            console.error("Sign out error:", error),
+                        },
+                      })
+                    }
+                  >
+                    Log Out
+                    {/* <Dialog>
+                      <DialogTrigger>Log out</DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>Is it goodbye?</DialogHeader>
+                        <DialogTitle>
+                          Are you sure you want to log out?
+                        </DialogTitle>
+                        <DialogFooter>
+                          <Button>Log out</Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog> */}
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </SidebarMenu>
         </SidebarGroup>
       </SidebarFooter>
@@ -198,11 +239,11 @@ const DashboardSidebar = ({
 
 export const DashboardHeader = () => {
   return (
-    <div className="flex items-center gap-4 p-4 border-b">
+    <div className="flex items-center gap-2 p-4">
       <SidebarTrigger />
       <div className="relative">
-        <Input placeholder="Search" className="pl-8" />
-        <Search className="size-4 text-muted-foreground absolute top-1/2 -translate-y-1/2 left-2" />
+        <Input placeholder="Search" className="pl-8 rounded-full shadow-none" />
+        <Search className="size-4 text-muted-foreground absolute top-1/2 -translate-y-1/2 left-3" />
       </div>
       <div className="ml-auto">
         <ThemeToggle />
