@@ -1,5 +1,5 @@
-import { RenderedVideo, Scene, SceneElement } from "@/types/editor";
-import { Project, ProjectOrientation } from "@/types/projects";
+import type { RenderedVideo, Scene, SceneElement } from "@/types/editor";
+import type { Project, ProjectOrientation } from "@/types/projects";
 import axios from "axios";
 
 export const API_BASE =
@@ -15,6 +15,14 @@ export const apiClient = axios.create({
 export const remotionApiClient = axios.create({
   baseURL: REMOTION_API_BASE,
   withCredentials: true,
+});
+
+export const mediaApiClient = axios.create({
+  baseURL: API_BASE,
+  withCredentials: true,
+  headers: {
+    "Content-Type": "multipart/form-data",
+  },
 });
 
 export const projectsApi = {
@@ -39,7 +47,7 @@ export const projectsApi = {
     try {
       const res = await apiClient.post<Project>("/projects", project);
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to create new project");
     }
   },
@@ -48,7 +56,7 @@ export const projectsApi = {
     try {
       const res = await apiClient.post<Project>(`/projects/${id}`, updates);
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to update project");
     }
   },
@@ -57,7 +65,7 @@ export const projectsApi = {
     try {
       const res = await apiClient.post(`/projects/${id}/delete`);
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to delete project");
     }
   },
@@ -66,7 +74,7 @@ export const projectsApi = {
     try {
       const res = await apiClient.post<Project>(`/projects/${id}/restore`);
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to restore project");
     }
   },
@@ -75,7 +83,7 @@ export const projectsApi = {
     try {
       const res = await apiClient.get<Project>(`/projects/${id}`);
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to fetch project");
     }
   },
@@ -86,7 +94,7 @@ export const scenesApi = {
     try {
       const res = await apiClient.get<Scene[]>(`/projects/${id}/scenes`);
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to fetch scenes");
     }
   },
@@ -97,7 +105,7 @@ export const scenesApi = {
         `/projects/${id}/orientation`
       );
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to fetch project orientation");
     }
   },
@@ -113,7 +121,7 @@ export const scenesApi = {
         { ...scene, sceneNumber: index }
       );
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to add scene");
     }
   },
@@ -122,7 +130,7 @@ export const scenesApi = {
     try {
       const res = await apiClient.post<Scene>(`/projects/scenes/${id}/delete`);
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to delete scene");
     }
   },
@@ -137,7 +145,7 @@ export const scenesApi = {
         element
       );
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to add element to scene");
     }
   },
@@ -152,7 +160,7 @@ export const scenesApi = {
         updates
       );
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to update element");
     }
   },
@@ -163,7 +171,7 @@ export const scenesApi = {
         `/projects/scenes/elements/${elementId}/delete`
       );
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to delete element");
     }
   },
@@ -172,7 +180,7 @@ export const scenesApi = {
     try {
       const res = await apiClient.get<any[]>(`/projects/${projectId}/scripts`);
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to fetch scripts");
     }
   },
@@ -184,7 +192,7 @@ export const scenesApi = {
         { script }
       );
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to update script");
     }
   },
@@ -197,7 +205,7 @@ export const renderApi = {
         responseType: "blob",
       });
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to render project");
     }
   },
@@ -208,8 +216,33 @@ export const renderApi = {
         `/render/${projectId}`
       );
       return res.data;
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(error.message || "Failed to fetch rendered videos");
+    }
+  },
+};
+
+export const mediaApi = {
+  async uploadMedia(file: File): Promise<string> {
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await mediaApiClient.post<{ imageUrl: string }>(
+        "/media/upload",
+        formData
+      );
+      return res.data.imageUrl;
+    } catch (error: any) {
+      throw new Error(error.message || "Failed to upload image");
+    }
+  },
+
+  async deleteMedia(filenames: string[]): Promise<void> {
+    try {
+      await mediaApiClient.post("/media/delete", { filenames });
+    } catch (error: any) {
+      throw new Error(error.message || "Failed to delete media");
     }
   },
 };
