@@ -7,7 +7,6 @@ import {
   HelpCircleIcon,
   Home,
   Image,
-  LayoutPanelTop,
   Mic,
   Plus,
   Search,
@@ -18,7 +17,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import ThemeToggle from "./theme-toggle";
+import ThemeToggle from "./themeToggle";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
@@ -41,6 +40,15 @@ import {
   SidebarTrigger,
 } from "./ui/sidebar";
 
+interface SidebarGroup {
+  group_title: string;
+  children: {
+    title: string;
+    href: string;
+    icon: React.ComponentType<any>;
+  }[];
+}
+
 const main = [
   {
     group_title: "Platform",
@@ -54,11 +62,6 @@ const main = [
         title: "Projects",
         href: "/projects",
         icon: Folder,
-      },
-      {
-        title: "Templates",
-        href: "/templates",
-        icon: LayoutPanelTop,
       },
       {
         title: "Inspirations",
@@ -141,7 +144,7 @@ const DashboardSidebar = ({
           <SidebarMenu>
             <SidebarMenuItem className="flex items-center gap-2">
               <Link href="/projects/create-new-project" className="w-full">
-                <Button className="w-full justify-center rounded-full">
+                <Button className="w-full justify-center">
                   <Plus />
                   <span>Create New Project</span>
                 </Button>
