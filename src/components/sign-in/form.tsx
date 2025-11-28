@@ -19,38 +19,36 @@ import {
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signUp } from "@video/auth/client";
+import { signIn } from "@video/auth/client";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { startTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import type { SignUpValues } from "./validate";
-import { SignUpSchema } from "./validate";
+import type { SignInValues } from "./validate";
+import { SignInSchema } from "./validate";
 
-export function RegisterForm({
+export function SignInForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const form = useForm<SignUpValues>({
-    resolver: zodResolver(SignUpSchema),
+  const form = useForm<SignInValues>({
+    resolver: zodResolver(SignInSchema),
     defaultValues: {
-      name: "",
       email: "",
       password: "",
-      confirmPassword: "",
     },
   });
 
-  function onSubmit(data: SignUpValues) {
+  function onSubmit(data: SignInValues) {
     startTransition(async () => {
-      await signUp.email(data, {
+      await signIn.email(data, {
         onSuccess: () => {
           redirect("/home");
         },
         onError: (e) => {
-          console.log("SIGN_UP:", e);
-          toast.error("Error registering: " + e.error.statusText);
+          console.log("SIGN_IN:", e);
+          toast.error("Error signing in: email or password is invalid");
         },
       });
     });
@@ -60,28 +58,15 @@ export function RegisterForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">Create your account</CardTitle>
-          <CardDescription>Register with your email</CardDescription>
+          <CardTitle className="text-xl">Welcome back</CardTitle>
+          <CardDescription>
+            Enter your email below to login to your account
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)}>
               <div className="grid gap-6">
-                <div className="grid gap-3">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Display Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Display Name" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
                 <div className="grid gap-3">
                   <FormField
                     control={form.control}
@@ -91,6 +76,7 @@ export function RegisterForm({
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                           <Input
+                            type="emai"
                             placeholder="prezentive@email.com"
                             {...field}
                           />
@@ -106,22 +92,15 @@ export function RegisterForm({
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Password</FormLabel>
-                        <FormControl>
-                          <Input type="password" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <div className="grid gap-3">
-                  <FormField
-                    control={form.control}
-                    name="confirmPassword"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Confirm Password</FormLabel>
+                        <div className="flex items-center">
+                          <FormLabel>Password</FormLabel>
+                          <Link
+                            href="#"
+                            className="ml-auto text-sm underline-offset-4 hover:underline"
+                          >
+                            Forgot your password?
+                          </Link>
+                        </div>
                         <FormControl>
                           <Input type="password" {...field} />
                         </FormControl>
@@ -131,15 +110,15 @@ export function RegisterForm({
                   />
                 </div>
                 <Button type="submit" className="w-full">
-                  Get Started
+                  Login
                 </Button>
                 <div className="text-center text-sm">
-                  Already have an account?{" "}
+                  Don&apos;t have an account?{" "}
                   <Link
-                    href="/sign-in"
+                    href="/register"
                     className="underline underline-offset-4"
                   >
-                    Sign In
+                    Sign up
                   </Link>
                 </div>
               </div>
