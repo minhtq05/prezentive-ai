@@ -3,9 +3,9 @@ import { GalleryVerticalEnd } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LoginForm } from "./form";
+import { SignInForm } from "../../../components/sign-in/form";
 
-const SignInPage = async () => {
+const SignIn = async () => {
   const headersList = await headers();
   const session = await auth.api.getSession({
     headers: headersList,
@@ -23,10 +23,10 @@ const SignInPage = async () => {
             <GalleryVerticalEnd /> Prezentive AI
           </p>
         </Link>
-        <LoginForm />
+        <SignInForm />
       </div>
     </div>
   );
 };
 
-export default SignInPage;
+export default SignIn;
