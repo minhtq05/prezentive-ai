@@ -1,10 +1,10 @@
+import ChatBox from "@/components/features/editor/spark/chatBox";
+import ChatHistory from "@/components/features/editor/spark/chatHistory";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useEditorStore } from "@/stores/editor-store";
 import { History, MessageSquare } from "lucide-react";
 import { useState } from "react";
-import ChatBox from "../../spark/chatBox";
-import ChatHistory from "../../spark/chatHistory";
 
 // TOOO: Fix this slop
 
