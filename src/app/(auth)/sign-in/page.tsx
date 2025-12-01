@@ -1,9 +1,9 @@
+import { SignInForm } from "@/components/features/sign-in/form";
 import auth from "@video/auth/server";
 import { GalleryVerticalEnd } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SignInForm } from "../../../components/sign-in/form";
 
 const SignIn = async () => {
   const headersList = await headers();
