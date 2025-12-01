@@ -1,33 +1,44 @@
-import { mediaApi } from "@/lib/api";
-import { useEditorStore } from "@/stores/editor-store";
+import { useEditorMulti } from "@/lib/store-helper";
 import { useCallback, useEffect } from "react";
 
-export const useMediaPaste = () => {
-  const addElementToScene = useEditorStore((state) => state.addElementToScene);
-  const currentScene = useEditorStore((state) => state.currentScene);
+const getMediaDimensions = (
+  file: File,
+  mediaType: "image" | "video"
+): Promise<{ width: number; height: number }> => {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
 
-  const getMediaDimensions = (
-    src: string,
-    mediaType: "image" | "video"
-  ): Promise<{ width: number; height: number }> => {
-    return new Promise((resolve, reject) => {
-      if (mediaType === "image") {
-        const img = new Image();
-        img.onload = () => {
-          resolve({ width: img.naturalWidth, height: img.naturalHeight });
-        };
-        img.onerror = reject;
-        img.src = src;
-      } else {
-        const video = document.createElement("video");
-        video.onloadedmetadata = () => {
-          resolve({ width: video.videoWidth, height: video.videoHeight });
-        };
-        video.onerror = reject;
-        video.src = src;
-      }
-    });
-  };
+    if (mediaType === "image") {
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        resolve({ width: img.naturalWidth, height: img.naturalHeight });
+      };
+      img.onerror = (err) => {
+        URL.revokeObjectURL(objectUrl);
+        reject(err);
+      };
+      img.src = objectUrl;
+    } else {
+      const video = document.createElement("video");
+      video.onloadedmetadata = () => {
+        URL.revokeObjectURL(objectUrl);
+        resolve({ width: video.videoWidth, height: video.videoHeight });
+      };
+      video.onerror = (err) => {
+        URL.revokeObjectURL(objectUrl);
+        reject(err);
+      };
+      video.src = objectUrl;
+    }
+  });
+};
+
+export const useMediaPaste = () => {
+  const { addSceneElement, currentScene } = useEditorMulti(
+    "addSceneElement",
+    "currentScene"
+  );
 
   const handleMediaPaste = useCallback(
     async (event: ClipboardEvent) => {
@@ -54,14 +65,8 @@ export const useMediaPaste = () => {
 
           const mediaType = item.type.startsWith("image/") ? "image" : "video";
 
-          // Upload media to bucket and get URL
-          const mediaUrl = await mediaApi.uploadMedia(file);
-
-          // Get actual media dimensions
-          const { width, height } = await getMediaDimensions(
-            mediaUrl,
-            mediaType
-          );
+          // Get actual media dimensions from file
+          const { width, height } = await getMediaDimensions(file, mediaType);
 
           // Scale down large media to fit reasonably on screen (max 400px width/height)
           const maxSize = 1200;
@@ -80,13 +85,11 @@ export const useMediaPaste = () => {
           }
 
           // Create media element with actual dimensions
+          // src will be set by the backend after uploading the file
           const mediaElement = {
+            elementNumber: currentScene.sceneElements.length,
             elementData: {
-              src: mediaUrl,
-              // innerHTML:
-              //   mediaType === "image"
-              //     ? `<img src="${mediaUrl}" alt="Pasted image" style="width: 100%; height: 100%; object-fit: contain;" />`
-              //     : `<video src="${mediaUrl}" controls style="width: 100%; height: 100%; object-fit: contain;" />`,
+              src: "", // Will be populated by the backend
               type: mediaType as "image" | "video",
               style: {
                 position: "absolute" as const,
@@ -97,21 +100,21 @@ export const useMediaPaste = () => {
                 aspectRatio: width / height,
                 zIndex: 1,
               },
-              enterAnimation: null,
-              exitAnimation: null,
+              enterAnimation: "None",
+              exitAnimation: "None",
             },
             fromSecond: 0,
             toSecond: currentScene.durationInSeconds,
           };
 
-          // Add the media element to the current scene
-          await addElementToScene(currentScene.id, mediaElement);
+          // Add the media element to the current scene with the file
+          await addSceneElement(currentScene.id, mediaElement, file);
         }
       } catch (error) {
         console.error("Error pasting media:", error);
       }
     },
-    [currentScene, addElementToScene]
+    [currentScene, addSceneElement]
   );
 
   useEffect(() => {
