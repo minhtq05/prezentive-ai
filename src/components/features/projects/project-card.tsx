@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { projectsApi } from "@/lib/api/projects-api";
 import { formatDate } from "@/lib/date";
-import { Project } from "@/types/projects";
+import { Project } from "@/types/projects-types";
 import {
   ArchiveRestore,
   Calendar,
