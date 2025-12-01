@@ -1,4 +1,4 @@
-import { NewScene } from "./api/scenes";
+import { NewScene } from "./api/scenes-types";
 
 export type SceneLayout = {
   id: string;
