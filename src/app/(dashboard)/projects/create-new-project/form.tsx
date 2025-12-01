@@ -17,12 +17,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useProjects } from "@/hooks/use-projects";
+import { projectsApi } from "@/lib/api/projects-api";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { startTransition } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import type { NewProjectValues } from "./validate";
 import { NewProjectSchema } from "./validate";
 
@@ -31,8 +32,6 @@ export function CreateNewProjectForm({
   ...props
 }: React.ComponentProps<"div">) {
   const router = useRouter();
-  const { addProject } = useProjects();
-
   const form = useForm<NewProjectValues>({
     resolver: zodResolver(NewProjectSchema),
     defaultValues: {
@@ -45,16 +44,16 @@ export function CreateNewProjectForm({
 
   function onSubmit(data: NewProjectValues) {
     startTransition(async () => {
-      const newProjects = await addProject({
+      const newProjects = await projectsApi.createProject({
         ...data,
         isPublic: false,
         isTemplate: false,
       });
 
       if (newProjects) {
-        router.push("/projects");
+        router.push("/editor/" + newProjects.id);
       } else {
-        router.push("/projects");
+        toast.error("Failed to create project. Please try again.");
       }
     });
   }
@@ -62,7 +61,7 @@ export function CreateNewProjectForm({
   return (
     <div className={cn("size-full flex flex-col gap-6", className)} {...props}>
       <h2>Create New Project</h2>
-      <div className="size-full flex flex-col gap-6 p-2">
+      <div className="size-full flex flex-col gap-6">
         Please fill out the form below to create a new project.
         <br />
         This will allow you to start working on your video project.
