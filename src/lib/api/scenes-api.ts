@@ -3,7 +3,7 @@ import {
   NewSceneElement,
   UpdatedScene,
   UpdatedSceneElement,
-} from "@/types/api/scenes";
+} from "@/types/api/scenes-types";
 import type { Scene, SceneElement } from "@/types/editor-types";
 import { api } from "./clients-api";
 

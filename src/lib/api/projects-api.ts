@@ -1,4 +1,4 @@
-import type { LlmChatSession, Project } from "@/types/projects";
+import type { LlmChatSession, Project } from "@/types/projects-types";
 import { API_BASE, api } from "./clients-api";
 
 export const projectsApi = {
