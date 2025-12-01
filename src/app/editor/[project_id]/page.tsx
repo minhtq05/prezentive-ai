@@ -1,46 +1,51 @@
 "use client";
 
+import Sidebar from "@/components/features/editor/components/sidebar";
+import EditorTimeline from "@/components/features/editor/components/timeline";
+import { EditorPlayer } from "@/components/features/editor/player/components/player";
+import EditorTabs from "@/components/features/editor/tabs//components/tabs";
+import EditorToolbar from "@/components/features/editor/toolbar/components/toolbar";
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import useTimeLine from "@/hooks/use-timeline";
-import { useEditorStore } from "@/stores/editor-store";
+import { useEditorMulti } from "@/lib/store-helper";
 import { useParams } from "next/navigation";
-import { startTransition, useEffect } from "react";
+import useSWR from "swr";
 import EditorHeader from "./header";
-import { EditorPlayer } from "./player";
-import Sidebar from "./sidebar";
-import EditorTabs from "./tabs";
-import EditorTimeline from "./timeline";
-import EditorToolbar from "./toolbar";
 
 const EditorPage = () => {
-  const _params = useParams<{ project_id: string }>();
-
-  const projectId = useEditorStore((state) => state.project?.id);
-  const isInitializing = useEditorStore((state) => state.isInitializing);
-  const initializeProject = useEditorStore((state) => state.initializeProject);
+  const params = useParams<{ project_id: string }>();
+  const { project, initializeProject } = useEditorMulti(
+    "project",
+    "initializeProject"
+  );
+  const { isLoading, error } = useSWR(
+    ["/editor/initialize", params.project_id],
+    () => initializeProject(params.project_id!),
+    { revalidateOnFocus: false }
+  );
   useTimeLine();
 
-  useEffect(() => {
-    startTransition(async () => {
-      if (!projectId || projectId !== _params.project_id) {
-        await initializeProject(_params.project_id);
-      }
-    });
-  }, [_params.project_id, projectId, initializeProject]);
-
-  if (isInitializing) {
+  if (isLoading) {
     return (
       <div className="size-full flex items-center justify-center">
-        Loading...
+        Loading project...
       </div>
     );
   }
 
-  if (projectId) {
+  if (error) {
+    return (
+      <div className="size-full flex items-center justify-center">
+        Error while loading project. Please try refreshing the page.
+      </div>
+    );
+  }
+
+  if (project) {
     return (
       <div className="size-full flex">
         <div className="flex-auto flex flex-col overflow-auto">
@@ -50,9 +55,7 @@ const EditorPage = () => {
             <div className="flex-auto flex flex-col overflow-auto">
               <ResizablePanelGroup direction="vertical" className="size-full">
                 <ResizablePanel defaultSize={70} minSize={20}>
-                  <div className="size-full flex items-center justify-center overflow-auto">
-                    <EditorPlayer />
-                  </div>
+                  <EditorPlayer />
                 </ResizablePanel>
                 <ResizableHandle withHandle />
                 <ResizablePanel defaultSize={30} className="p-2 min-h-fit">
@@ -62,27 +65,8 @@ const EditorPage = () => {
             </div>
             <EditorTabs />
             <Sidebar />
-            {/* <ResizablePanelGroup direction="horizontal">
-              <ResizablePanel defaultSize={10} minSize={8} maxSize={15}>
-                <ScenesSidebar />
-              </ResizablePanel>
-              <ResizableHandle />
-              <ResizablePanel defaultSize={70}>
-                <EditorPlayer />
-              </ResizablePanel>
-              <ResizableHandle />
-              <ResizablePanel defaultSize={20} minSize={15} maxSize={25}>
-                Properties Panel
-              </ResizablePanel>
-            </ResizablePanelGroup> */}
           </div>
         </div>
-      </div>
-    );
-  } else {
-    return (
-      <div className="size-full flex items-center justify-center">
-        Error while loading project. Please try refreshing the page.
       </div>
     );
   }
