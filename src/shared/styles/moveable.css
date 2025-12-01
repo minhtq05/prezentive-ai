@@ -1,0 +1,57 @@
+.moveable-styling > .moveable-line.moveable-direction {
+  width: 3px;
+  height: 3px;
+  margin-top: -2px;
+  margin-left: -2px;
+}
+
+.moveable-styling > .moveable-control.moveable-resizable {
+  border-radius: 5px;
+}
+
+.moveable-styling > .moveable-control.moveable-resizable.moveable-e,
+.moveable-styling > .moveable-control.moveable-resizable.moveable-w {
+  width: 12px;
+  height: 30px;
+  margin-top: -15px;
+  margin-left: -8px;
+}
+
+.moveable-styling > .moveable-control.moveable-resizable.moveable-n,
+.moveable-styling > .moveable-control.moveable-resizable.moveable-s {
+  width: 12px;
+  height: 12px;
+  margin-top: -8px;
+}
+
+.moveable-styling > .moveable-control.moveable-resizable.moveable-ne,
+.moveable-styling > .moveable-control.moveable-resizable.moveable-nw,
+.moveable-styling > .moveable-control.moveable-resizable.moveable-se,
+.moveable-styling > .moveable-control.moveable-resizable.moveable-sw {
+  width: 12px;
+  height: 12px;
+  margin-top: -8px;
+}
+
+/* Image overlay specific styles */
+.overlay-image {
+  cursor: move;
+}
+
+.overlay-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.overlay-video {
+  cursor: move;
+}
+
+.overlay-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
