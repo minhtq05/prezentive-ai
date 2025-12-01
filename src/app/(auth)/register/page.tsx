@@ -1,4 +1,4 @@
-import RegisterPage from "@/components/register/register-page";
+import RegisterPage from "@/components/features/register/register-page";
 import auth from "@video/auth/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
